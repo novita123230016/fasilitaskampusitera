@@ -1205,66 +1205,6 @@
   </script>
 
   <script>
-    function muatDataVektor(url, kategori, statElemId) {
-      const gayaOnline = {
-        'Bangunan Kampus': { color: '#ef4444', weight: 1.5, fillColor: '#fca5a5', fillOpacity: 0.45 },
-        'Jaringan Jalan': { color: '#2563eb', weight: 2.5, opacity: 0.9 },
-        'Perairan / Embung': { color: '#334155', weight: 1.5, fillColor: '#64748b', fillOpacity: 0.7 }
-      };
-
-      return fetch(url)
-        .then(res => res.json())
-        .then(geojson => {
-          const features = geojson.features || [];
-          document.getElementById(statElemId).textContent = features.length;
-
-          const isOnline = !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1');
-          const styleLayer = isOnline
-            ? (gayaOnline[kategori] || { color: '#45a09a', weight: 2 })
-            style: kategori.includes('Bangunan')
-  ? { color: '#ef4444', weight: 1.5, fillColor: '#fca5a5', fillOpacity: 0.45 }
-  : kategori.includes('Jalan')
-  ? { color: '#2563eb', weight: 2.5, opacity: 0.9 }
-  : { color: '#334155', weight: 1.5, fillColor: '#64748b', fillOpacity: 0.7 },
-            
-          const vLayer = L.geoJSON(geojson, {
-            style: styleLayer,
-            onEachFeature: (feature, layer) => {
-              const props = feature.properties || {};
-              const namaObjek = props.Nama || props.NAMA || props.nama || props.NAMOBJ || props.Keterangan || `${kategori} #${semuaFitur.length + 1}`;
-              semuaFitur.push({ nama: String(namaObjek), kategori, feature, layer });
-
-              layer.on('click', (e) => {
-                if (modeUkur) return;
-                highlightLayer.clearLayers();
-                highlightLayer.addData(feature);
-                L.popup({ maxWidth: 290 })
-                  .setLatLng(e.latlng)
-                  .setContent(buatPopupHTML(kategori, props))
-                  .openOn(map);
-              });
-            }
-          }).addTo(map);
-
-          if (isOnline) {
-            const mapId = kategori.includes('Bangunan') ? ['chk-bangunan', 'op-bangunan']
-                        : kategori.includes('Jalan') ? ['chk-jalan', 'op-jalan']
-                        : ['chk-perairan', 'op-perairan'];
-            document.getElementById(mapId[0]).addEventListener('change', e => {
-              e.target.checked ? vLayer.addTo(map) : map.removeLayer(vLayer);
-            });
-            document.getElementById(mapId[1]).addEventListener('input', e => {
-              vLayer.setStyle({ opacity: parseFloat(e.target.value), fillOpacity: parseFloat(e.target.value) * 0.6 });
-            });
-          }
-        })
-        .catch(() => {
-          document.getElementById(statElemId).textContent = '0';
-        });
-    }
-  </script>
-
-  <script>
     // Pastikan basemap selalu di lapisan paling bawah agar tidak menutupi layer ITERA saat digeser
     map.on('baselayerchange', function(e) {
       if (e.layer && e.layer.setZIndex) e.layer.setZIndex(1);
