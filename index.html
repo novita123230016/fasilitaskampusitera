@@ -722,7 +722,7 @@
           const features = geojson.features || [];
           document.getElementById(statElemId).textContent = features.length;
 
-          L.geoJSON(geojson, {
+         const vLayer = L.geoJSON(geojson, {
            style: kategori.includes('Bangunan')
   ? { color: '#ef4444', weight: 1.5, fillColor: '#fca5a5', fillOpacity: 0.45 }
   : kategori.includes('Jalan')
@@ -744,6 +744,17 @@
               });
             }
           }).addTo(map);
+          const ids = kategori.includes('Bangunan') ? ['chk-bangunan', 'op-bangunan']
+                    : kategori.includes('Jalan') ? ['chk-jalan', 'op-jalan']
+                    : ['chk-perairan', 'op-perairan'];
+
+          document.getElementById(ids[0]).addEventListener('change', e => {
+            e.target.checked ? vLayer.addTo(map) : map.removeLayer(vLayer);
+          });
+          document.getElementById(ids[1]).addEventListener('input', e => {
+            const val = parseFloat(e.target.value);
+            vLayer.setStyle({ opacity: val, fillOpacity: val * 0.6 });
+          });
         })
         .catch(() => {
           document.getElementById(statElemId).textContent = '0';
