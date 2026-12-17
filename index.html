@@ -1206,8 +1206,12 @@
           const isOnline = !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1');
           const styleLayer = isOnline
             ? (gayaOnline[kategori] || { color: '#45a09a', weight: 2 })
-            : { color: 'transparent', weight: 8, fillColor: 'transparent', fillOpacity: 0 };
-
+            style: kategori.includes('Bangunan')
+  ? { color: '#ef4444', weight: 1.5, fillColor: '#fca5a5', fillOpacity: 0.45 }
+  : kategori.includes('Jalan')
+  ? { color: '#2563eb', weight: 2.5, opacity: 0.9 }
+  : { color: '#334155', weight: 1.5, fillColor: '#64748b', fillOpacity: 0.7 },
+            
           const vLayer = L.geoJSON(geojson, {
             style: styleLayer,
             onEachFeature: (feature, layer) => {
